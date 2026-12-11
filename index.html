@@ -1,0 +1,616 @@
+<!-- aha-release: 10 -->
+<!-- aha-build-id: bmxjchhugcu20uvws -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinScope — Forex & Crypto</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0b0f14;
+  --panel: #121820;
+  --line: #1e2833;
+  --text: #e8eef4;
+  --muted: #8b9aab;
+  --accent: #2ee6a6;
+  --down: #ff5d73;
+  --warn: #f5c542;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 24px; border-bottom: 1px solid var(--line);
+  gap: 16px; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo {
+  width: 36px; height: 36px; border-radius: 8px;
+  background: var(--accent); color: #062018;
+  display: grid; place-items: center; font-weight: 700;
+}
+.brand h1 { font-size: 20px; letter-spacing: -0.03em; }
+.brand p { color: var(--muted); font-size: 12px; }
+.badge {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+  text-transform: uppercase; padding: 4px 8px; border-radius: 4px;
+}
+.badge-sim { background: #16324a; color: #7ec0ff; }
+.badge-news { background: #2a2410; color: var(--warn); }
+main {
+  display: grid;
+  grid-template-columns: 280px 1fr 320px;
+  gap: 16px; padding: 16px 24px 32px;
+}
+@media (max-width: 1100px) {
+  main { grid-template-columns: 1fr; }
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+}
+h2 { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 12px; }
+select, input, button { font-family: inherit; font-size: 14px; }
+.asset {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 8px; border-radius: 8px; cursor: pointer;
+}
+.asset:hover { background: #1a222c; }
+.asset.active {
+  background: #3a1016;
+  outline: 1px solid #ff5d73;
+  color: #ffecee;
+}
+.asset.active .sym { color: #ff5d73; }
+.sym { font-weight: 600; font-family: "IBM Plex Mono", monospace; }
+.chg.up { color: var(--accent); }
+.chg.down { color: var(--down); }
+.kpis {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px;
+}
+@media (max-width: 800px) { .kpis { grid-template-columns: 1fr 1fr; } }
+.kpi { background: #0d131a; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.kpi .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+.kpi .val { font-size: 20px; font-weight: 600; font-family: "IBM Plex Mono", monospace; margin-top: 4px; }
+.tfs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.tfs button {
+  background: #0d131a; color: var(--muted); border: 1px solid var(--line);
+  border-radius: 6px; padding: 6px 10px; cursor: pointer;
+}
+.tfs button.on { color: #062018; background: var(--accent); border-color: var(--accent); font-weight: 600; }
+.chart-wrap { height: 280px; }
+.controls { display: flex; gap: 8px; margin-top: 12px; align-items: center; flex-wrap: wrap; }
+button.primary {
+  background: var(--accent); color: #062018; border: 0; border-radius: 8px;
+  padding: 10px 14px; font-weight: 600; cursor: pointer; height: 38px;
+}
+.sent-bar { height: 8px; background: #1a222c; border-radius: 99px; overflow: hidden; display: flex; margin: 8px 0 16px; }
+.sent-bar span { display: block; height: 100%; }
+.news-item { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.news-item h3 { font-size: 14px; margin-bottom: 6px; }
+.news-item p { font-size: 13px; color: var(--muted); line-height: 1.45; }
+.err { color: var(--down); font-size: 13px; margin-top: 8px; }
+.retry { margin-top: 8px; background: transparent; color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.note { font-size: 12px; color: var(--muted); margin-top: 10px; line-height: 1.4; }
+.watch-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px; }
+.watch-head h2 { margin-bottom:0; }
+#liveClock { font-family:"IBM Plex Mono",monospace; font-size:12px; color:var(--accent); }
+@keyframes tickBlink {
+  0% { opacity: 1; }
+  35% { opacity: 0.15; }
+  100% { opacity: 1; }
+}
+.blink-vals .sym, .blink-vals .chg { animation: tickBlink 0.7s ease; }
+.sent-blink { animation: tickBlink 0.7s ease; }
+.toast {
+  position: fixed; right: 16px; bottom: 16px; z-index: 40;
+  background: #2a1a10; color: #ffd9a8; border: 1px solid #f5c542;
+  border-radius: 10px; padding: 12px 14px; max-width: 320px; font-size: 13px;
+  box-shadow: 0 8px 24px #0008; display: none;
+}
+.toast.on { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">FS</div>
+    <div>
+      <h1>FinScope</h1>
+      <p>Live forex (Frankfurter) & crypto (CoinGecko)</p>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <span class="badge badge-sim">Live market prices</span>
+    <span class="badge badge-news">Live news via proxy</span>
+  </div>
+</header>
+<main>
+  <aside class="panel">
+    <div class="watch-head"><h2>Watchlist</h2><span id="liveClock">--:--:--</span></div>
+    <div id="watchlist"></div>
+  </aside>
+  <section class="panel">
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Last (live)</div><div class="val" id="kLast">—</div></div>
+      <div class="kpi"><div class="lbl">Change</div><div class="val" id="kChg">—</div></div>
+      <div class="kpi"><div class="lbl">High / Low</div><div class="val" id="kHL">—</div></div>
+      <div class="kpi"><div class="lbl">Timeframe</div><div class="val" id="kTf">1m</div></div>
+    </div>
+    <div class="tfs" id="tfs"></div>
+    <div class="chart-wrap"><canvas id="chart"></canvas></div>
+    <div id="priceErr"></div>
+    <div class="controls">
+      <button class="primary" id="reloadBtn" type="button">Refresh live prices</button>
+      <span class="note" id="autoNote" style="margin:0">Watchlist every 60s · chart follows timeframe</span>
+    </div>
+    <p class="note" id="srcNote">Candlesticks are built from CoinGecko (crypto) or Frankfurter (FX) history. FX is daily reference rates. Auto-refresh pulls a fresh series from the same backends.</p>
+  </section>
+  <aside class="panel">
+    <h2>Market sentiment</h2>
+    <div class="sent-bar"><span id="bull" style="background:var(--accent);width:58%"></span><span id="bear" style="background:var(--down);width:42%"></span></div>
+    <p id="sentTxt" style="font-size:13px;color:var(--muted);margin-bottom:8px;">Waiting for World Bank data…</p>
+    <div id="sentAi" class="note" style="margin-top:0;margin-bottom:16px;">AI sentiment uses World Bank inflation and GDP growth.</div>
+    <h2>AI news brief</h2>
+    <p class="note" style="margin-top:0;margin-bottom:10px;">Real headlines + AI explanation of possible influence on the selected asset. Not trading advice.</p>
+    <div id="newsBox"><p>Loading news…</p></div>
+  </aside>
+</main>
+<div class="toast" id="netToast" role="alert"></div>
+<script>
+const CAP = 'https://skycastle.ai/api/capabilities';
+const AUTH = 'Bearer Fe26.2*1*a567f27cf11555fc3838ac4c91e269a1cbf57f223c3a47462ecb1e30804ed28a*QeIyT1-13qaNaNKAm5ftQw*CAXDptWbQZsZjS1VTQyqA2QQVZ7hTrSWGRTeYGw5WKWf1BcNkPCjM8pAyJxHjz0i*1828551258953*6b8d4e123fc3823274263398e26744d3253f5d4d9258679d99d6a4a06591947c*uSGb-fzwtyy6ky7fT3dNsY2HrA7m_EskE0AgxoLSKA8~2';
+const TFS = [
+  {id:'1m', label:'1m', cgDays:1, fxDays:7, refreshMs: 60000},
+  {id:'5m', label:'5m', cgDays:1, fxDays:7, refreshMs: 300000},
+  {id:'15m', label:'15m', cgDays:1, fxDays:14, refreshMs: 900000},
+  {id:'1h', label:'1H', cgDays:1, fxDays:30, refreshMs: 3600000},
+  {id:'4h', label:'4H', cgDays:7, fxDays:60, refreshMs: 14400000},
+  {id:'1d', label:'1D', cgDays:30, fxDays:90, refreshMs: 86400000},
+  {id:'1w', label:'1W', cgDays:180, fxDays:180, refreshMs: 604800000}
+];
+const ASSETS = [
+  {id:'EURUSD', name:'EUR/USD', type:'fx', from:'EUR', to:'USD', px:null, ch:null},
+  {id:'GBPUSD', name:'GBP/USD', type:'fx', from:'GBP', to:'USD', px:null, ch:null},
+  {id:'USDJPY', name:'USD/JPY', type:'fx', from:'USD', to:'JPY', px:null, ch:null},
+  {id:'AUDUSD', name:'AUD/USD', type:'fx', from:'AUD', to:'USD', px:null, ch:null},
+  {id:'USDCAD', name:'USD/CAD', type:'fx', from:'USD', to:'CAD', px:null, ch:null},
+  {id:'USDCHF', name:'USD/CHF', type:'fx', from:'USD', to:'CHF', px:null, ch:null},
+  {id:'NZDUSD', name:'NZD/USD', type:'fx', from:'NZD', to:'USD', px:null, ch:null},
+  {id:'EURGBP', name:'EUR/GBP', type:'fx', from:'EUR', to:'GBP', px:null, ch:null},
+  {id:'BTC', name:'Bitcoin', type:'crypto', coin:'bitcoin', px:null, ch:null},
+  {id:'ETH', name:'Ethereum', type:'crypto', coin:'ethereum', px:null, ch:null},
+  {id:'SOL', name:'Solana', type:'crypto', coin:'solana', px:null, ch:null},
+  {id:'XRP', name:'XRP', type:'crypto', coin:'ripple', px:null, ch:null}
+];
+let selected = ASSETS[0];
+let tf = TFS[0];
+let series = [];
+let labels = [];
+let candles = [];
+let chart;
+let fetchGen = 0;
+let failStreak = 0;
+let autoTimer = null;
+let watchTimer = null;
+let sentTimer = null;
+
+async function capResponse(res) {
+  if (!res.ok) throw new Error('Service unavailable. Please retry.');
+  const data = await res.json();
+  if (data === null || data.simulated === true ||
+    (typeof data._note === 'string' && /SIMULATED/i.test(data._note)) ||
+    (data.error != null && data.error !== false)) {
+    throw new Error('Service unavailable. Please retry.');
+  }
+  return data;
+}
+
+function capFetch(provider, path, query) {
+  return fetch(CAP + '/' + provider, {
+    method: 'POST', credentials: 'omit',
+    signal: AbortSignal.timeout(15000),
+    headers: { 'Content-Type': 'application/json', 'Authorization': AUTH },
+    body: JSON.stringify({ path, method: 'GET', query })
+  }).then(capResponse);
+}
+
+function fmt(n, asset) {
+  if (n == null || isNaN(n)) return '—';
+  const big = n >= 20;
+  return n.toLocaleString(undefined, {minimumFractionDigits: big?2:4, maximumFractionDigits: big?2:5});
+}
+function pct(a,b){ return ((a-b)/b)*100; }
+function iso(d){ return d.toISOString().slice(0,10); }
+function daysAgo(n){ const d=new Date(); d.setUTCDate(d.getUTCDate()-n); return d; }
+
+function renderWatch() {
+  const el = document.getElementById('watchlist');
+  el.innerHTML = ASSETS.map(a => {
+    const ch = a.ch;
+    const up = ch == null || ch >= 0;
+    const src = a.type==='fx' ? 'Frankfurter' : 'CoinGecko';
+    return `<div class="asset ${a.id===selected.id?'active':''}" data-id="${a.id}">
+      <div><div class="sym">${a.name}</div><div style="font-size:11px;color:var(--muted)">${src}</div></div>
+      <div style="text-align:right"><div class="sym">${fmt(a.px,a)}</div><div class="chg ${up?'up':'down'}">${(ch>=0?'+':'')+(Number.isFinite(ch)?ch:0).toFixed(2)}%</div></div>
+    </div>`;
+  }).join('');
+  el.querySelectorAll('.asset').forEach(n => n.onclick = () => {
+    selected = ASSETS.find(x => x.id===n.dataset.id);
+    renderWatch();
+    loadMarket(true);
+    loadNews(true);
+  });
+}
+function flashWatch() {
+  const el = document.getElementById('watchlist');
+  el.classList.remove('blink-vals');
+  void el.offsetWidth;
+  el.classList.add('blink-vals');
+  setTimeout(() => el.classList.remove('blink-vals'), 800);
+}
+function flashSentiment() {
+  const bar = document.querySelector('.sent-bar');
+  const txt = document.getElementById('sentTxt');
+  [bar, txt].forEach(n => {
+    if (!n) return;
+    n.classList.remove('sent-blink');
+    void n.offsetWidth;
+    n.classList.add('sent-blink');
+    setTimeout(() => n.classList.remove('sent-blink'), 800);
+  });
+}
+function tickClock() {
+  const el = document.getElementById('liveClock');
+  if (!el) return;
+  try {
+    el.textContent = new Date().toLocaleTimeString('en-KE', { timeZone: 'Africa/Nairobi', hour12: false }) + ' EAT';
+  } catch {
+    el.textContent = new Date().toISOString().slice(11,19) + ' EAT';
+  }
+}
+function isOffline() {
+  return typeof navigator !== 'undefined' && navigator.onLine === false;
+}
+function showNetToast(msg) {
+  const t = document.getElementById('netToast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(showNetToast._h);
+  showNetToast._h = setTimeout(() => t.classList.remove('on'), 5000);
+}
+function guardOnline(kind) {
+  if (!isOffline()) return true;
+  if (kind === 'click') {
+    showNetToast('No internet. Check your connection and try again.');
+  } else {
+    showNetToast('New prices cannot be retrieved due to internet interruption.');
+  }
+  return false;
+}
+
+function applyQuote(a, val) {
+  if (!a || typeof val !== 'number') return;
+  if (a.open == null) a.open = val;
+  a.px = val;
+  a.ch = a.open ? pct(val, a.open) : 0;
+}
+function setFxPair(id, last, prev) {
+  const a = ASSETS.find(x => x.id === id);
+  if (!a || typeof last !== 'number') return;
+  a.px = last;
+  if (typeof prev === 'number' && prev !== 0) a.ch = pct(last, prev);
+}
+async function loadWatchQuotes() {
+  if (!guardOnline('refresh')) {
+    if (watchTimer) clearTimeout(watchTimer);
+    watchTimer = setTimeout(loadWatchQuotes, 60000);
+    return;
+  }
+  try {
+    const end = new Date();
+    const start = daysAgo(5);
+    const hist = await capFetch('frankfurter', '/' + iso(start) + '..' + iso(end), { from: 'USD', to: 'EUR,GBP,JPY,CAD,CHF,AUD,NZD' });
+    const dates = Object.keys(hist.rates || {}).sort();
+    const lastD = dates[dates.length - 1];
+    const prevD = dates[dates.length - 2] || lastD;
+    const r = hist.rates[lastD] || {};
+    const p = hist.rates[prevD] || {};
+    const q = (ccy) => r[ccy];
+    const pq = (ccy) => p[ccy];
+    if (q('EUR')) setFxPair('EURUSD', 1 / q('EUR'), pq('EUR') ? 1 / pq('EUR') : null);
+    if (q('GBP')) setFxPair('GBPUSD', 1 / q('GBP'), pq('GBP') ? 1 / pq('GBP') : null);
+    const jpyHist = await capFetch('frankfurter', '/' + iso(daysAgo(14)) + '..' + iso(end), { from: 'USD', to: 'JPY' });
+    const jDates = Object.keys(jpyHist.rates || {}).sort();
+    const jLast = jDates[jDates.length - 1];
+    let jPrev = null;
+    for (let i = jDates.length - 2; i >= 0; i--) {
+      const v = jpyHist.rates[jDates[i]] && jpyHist.rates[jDates[i]].JPY;
+      if (typeof v === 'number' && jLast && v !== jpyHist.rates[jLast].JPY) { jPrev = v; break; }
+    }
+    if (jLast && typeof jpyHist.rates[jLast].JPY === 'number') {
+      setFxPair('USDJPY', jpyHist.rates[jLast].JPY, jPrev != null ? jPrev : (jDates.length > 1 ? jpyHist.rates[jDates[jDates.length-2]].JPY : null));
+    } else if (q('JPY')) setFxPair('USDJPY', q('JPY'), pq('JPY'));
+    if (q('AUD')) setFxPair('AUDUSD', 1 / q('AUD'), pq('AUD') ? 1 / pq('AUD') : null);
+    if (q('CAD')) setFxPair('USDCAD', q('CAD'), pq('CAD'));
+    if (q('CHF')) setFxPair('USDCHF', q('CHF'), pq('CHF'));
+    if (q('NZD')) setFxPair('NZDUSD', 1 / q('NZD'), pq('NZD') ? 1 / pq('NZD') : null);
+    if (q('EUR') && q('GBP')) setFxPair('EURGBP', q('GBP') / q('EUR'), (pq('EUR') && pq('GBP')) ? pq('GBP') / pq('EUR') : null);
+  } catch (e) {}
+  try {
+    const cg = await capFetch('coingecko', '/simple/price', { ids: 'bitcoin,ethereum,solana,ripple', vs_currencies: 'usd', include_24hr_change: 'true' });
+    const map = { bitcoin: 'BTC', ethereum: 'ETH', solana: 'SOL', ripple: 'XRP' };
+    Object.keys(map).forEach(k => {
+      const a = ASSETS.find(x => x.id === map[k]);
+      const v = cg[k] && cg[k].usd;
+      applyQuote(a, v);
+      const dch = cg[k] && cg[k].usd_24h_change;
+      if (a && typeof dch === 'number') a.ch = dch;
+    });
+  } catch (e) {}
+  renderWatch();
+  flashWatch();
+  tickClock();
+  if (watchTimer) clearTimeout(watchTimer);
+  watchTimer = setTimeout(loadWatchQuotes, 60000);
+}
+
+function showPriceState(state) {
+  const box = document.getElementById('priceErr');
+  if (state.status === 'unavailable') {
+    box.innerHTML = `<p class="err">${state.message||'Service unavailable. Please retry.'}</p><button class="retry" type="button">Retry</button>`;
+    box.querySelector('.retry').onclick = () => loadMarket(true);
+    return;
+  }
+  box.innerHTML = '';
+}
+
+function toCandles(points, labs) {
+  const out = [];
+  const n = Math.max(2, Math.ceil(points.length / 48));
+  for (let i = 0; i < points.length; i += n) {
+    const slice = points.slice(i, i + n);
+    if (!slice.length) continue;
+    const o = slice[0], c = slice[slice.length - 1];
+    out.push({
+      x: labs[i] || String(i),
+      o, h: Math.max(...slice), l: Math.min(...slice), c
+    });
+  }
+  return out;
+}
+
+function drawChart() {
+  if (!series.length) return;
+  candles = toCandles(series, labels);
+  const open = candles[0].o;
+  const last = candles[candles.length - 1].c;
+  const hi = Math.max(...candles.map(k => k.h));
+  const lo = Math.min(...candles.map(k => k.l));
+  const ch = pct(last, open);
+  selected.px = last;
+  selected.ch = ch;
+  document.getElementById('kLast').textContent = fmt(last, selected);
+  const kChg = document.getElementById('kChg');
+  kChg.textContent = (ch>=0?'+':'') + ch.toFixed(2) + '%';
+  kChg.style.color = ch>=0 ? 'var(--accent)' : 'var(--down)';
+  document.getElementById('kHL').textContent = fmt(hi,selected) + ' / ' + fmt(lo,selected);
+  document.getElementById('kTf').textContent = tf.label;
+  loadWorldBankSentiment();
+  if (chart) chart.destroy();
+  chart = new Chart(document.getElementById('chart'), {
+    type: 'bar',
+    data: {
+      labels: candles.map(k => k.x),
+      datasets: [
+        { label: 'wick', data: candles.map(k => [k.l, k.h]), backgroundColor: candles.map(k => k.c>=k.o ? '#2ee6a6' : '#ff5d73'), borderWidth: 0, barPercentage: 0.12, categoryPercentage: 0.85 },
+        { label: 'body', data: candles.map(k => {
+            const a = Math.min(k.o, k.c), b = Math.max(k.o, k.c);
+            return b === a ? [a * 0.9995, b * 1.0005] : [a, b];
+          }), backgroundColor: candles.map(k => k.c>=k.o ? '#2ee6a6' : '#ff5d73'), borderWidth: 0, barPercentage: 0.6, categoryPercentage: 0.85 }
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: {display:false} },
+      datasets: { bar: { grouped: false } },
+      scales: { x: { stacked: false, ticks:{ color:'#8b9aab', maxTicksLimit: 6 }, grid:{ display:false } },
+        y: { stacked: false, beginAtZero: false, ticks:{ color:'#8b9aab' }, grid:{ color:'#1e2833' } } } }
+  });
+  renderWatch();
+}
+
+async function loadCryptoHistory(asset) {
+  const data = await capFetch('coingecko', '/coins/' + asset.coin + '/market_chart', {
+    vs_currency: 'usd', days: String(tf.cgDays)
+  });
+  const prices = data.prices;
+  if (!Array.isArray(prices) || prices.length < 2) throw new Error('empty');
+  series = prices.map(p => p[1]);
+  labels = prices.map(p => {
+    const d = new Date(p[0]);
+    return tf.cgDays <= 1 ? d.toISOString().slice(11,16) : iso(d);
+  });
+}
+
+async function loadFxHistory(asset) {
+  const end = new Date();
+  const start = daysAgo(tf.fxDays);
+  const path = '/' + iso(start) + '..' + iso(end);
+  const data = await capFetch('frankfurter', path, { from: asset.from, to: asset.to });
+  const rates = data.rates;
+  if (!rates || typeof rates !== 'object') throw new Error('empty');
+  const dates = Object.keys(rates).sort();
+  series = dates.map(d => rates[d][asset.to]).filter(v => typeof v === 'number');
+  labels = dates.filter(d => typeof rates[d][asset.to] === 'number');
+  if (series.length < 2) throw new Error('empty');
+}
+
+async function loadMarket(fromClick) {
+  if (!guardOnline(fromClick ? 'click' : 'refresh')) {
+    scheduleAuto(tf.refreshMs);
+    return;
+  }
+  const gen = ++fetchGen;
+  showPriceState({ status: 'ready' });
+  document.getElementById('kLast').textContent = '…';
+  try {
+    if (selected.type === 'crypto') await loadCryptoHistory(selected);
+    else await loadFxHistory(selected);
+    if (gen !== fetchGen) return;
+    failStreak = 0;
+    drawChart();
+    showPriceState({ status: 'ready' });
+    const note = document.getElementById('autoNote');
+    const secs = Math.round(tf.refreshMs / 1000);
+    if (note) note.textContent = 'Watchlist every 60s · chart every ' + secs + 's (' + tf.label + ')';
+    scheduleAuto(tf.refreshMs);
+  } catch {
+    if (gen !== fetchGen) return;
+    failStreak += 1;
+    showPriceState({ status: 'unavailable', message: 'Service unavailable. Please retry.' });
+    scheduleAuto(Math.min(tf.refreshMs * 4, tf.refreshMs * Math.pow(2, failStreak)));
+  }
+}
+
+function scheduleAuto(ms) {
+  if (autoTimer) clearTimeout(autoTimer);
+  autoTimer = setTimeout(() => loadMarket(), ms);
+}
+
+function latestWbValue(payload) {
+  const rows = Array.isArray(payload) ? payload[1] : null;
+  if (!Array.isArray(rows)) return null;
+  const hit = rows.find(r => r && r.value != null);
+  return hit ? { value: hit.value, date: hit.date, country: hit.country && hit.country.value } : null;
+}
+async function loadWorldBankSentiment() {
+  const box = document.getElementById('sentAi');
+  const txt = document.getElementById('sentTxt');
+  if (!guardOnline('refresh')) {
+    if (box) box.innerHTML = `<p class="err">No internet</p><button class="retry" type="button">Retry</button>`;
+    if (box) box.querySelector('.retry').onclick = () => loadWorldBankSentiment();
+    return;
+  }
+  txt.textContent = 'Reading World Bank indicators…';
+  try {
+    const inf = await capFetch('worldbank', '/v2/country/USA/indicator/FP.CPI.TOTL.ZG', { format: 'json', mrnev: '1' });
+    const gdp = await capFetch('worldbank', '/v2/country/USA/indicator/NY.GDP.MKTP.KD.ZG', { format: 'json', mrnev: '1' });
+    const a = latestWbValue(inf);
+    const b = latestWbValue(gdp);
+    if (!a || !b) throw new Error('empty');
+    const infl = a.value, growth = b.value;
+    let bull = 50 + (growth * 4) - (infl * 2);
+    bull = Math.min(82, Math.max(18, bull));
+    document.getElementById('bull').style.width = bull + '%';
+    document.getElementById('bear').style.width = (100 - bull) + '%';
+    txt.textContent = `Bulls ${Math.round(bull)}% · Bears ${Math.round(100-bull)}% · World Bank USA ${a.date}`;
+    flashSentiment();
+    const facts = `Inflation CPI (annual %, USA ${a.date}): ${infl}. GDP growth (annual %, USA ${b.date}): ${growth}. Selected asset: ${selected.name}.`;
+    const res = await fetch(CAP + '/llm', {
+      method: 'POST', credentials: 'omit', signal: AbortSignal.timeout(15000),
+      headers: { 'Content-Type': 'application/json', 'Authorization': AUTH },
+      body: JSON.stringify({ messages: [
+        { role: 'system', content: 'You are a market sentiment model. Use ONLY the World Bank numbers given. In two short sentences, say how inflation and GDP growth could color sentiment for the selected asset. No trading advice. Mention World Bank as the source.' },
+        { role: 'user', content: facts }
+      ]})
+    });
+    const data = await capResponse(res);
+    const reply = data?.choices?.[0]?.message?.content;
+    if (typeof reply !== 'string' || !reply.trim()) throw new Error('no llm');
+    box.textContent = reply;
+    flashSentiment();
+  } catch {
+    box.innerHTML = `<p class="err">Service unavailable. Please retry.</p><button class="retry" type="button">Retry</button>`;
+    box.querySelector('.retry').onclick = () => loadWorldBankSentiment();
+  } finally {
+    if (sentTimer) clearTimeout(sentTimer);
+    sentTimer = setTimeout(() => loadWorldBankSentiment(), tf.refreshMs);
+  }
+}
+
+function showCapabilityResult(state) {
+  const box = document.getElementById('newsBox');
+  if (state.status === 'unavailable') {
+    box.innerHTML = `<p class="err">${state.message||'Service unavailable. Please retry.'}</p><button class="retry" type="button">Retry</button>`;
+    box.querySelector('.retry').onclick = () => loadNews(true);
+    return;
+  }
+  if (state.status === 'ready') box.innerHTML = state.html;
+}
+
+async function loadNews(fromClick) {
+  if (!guardOnline(fromClick ? 'click' : 'refresh')) return;
+  const box = document.getElementById('newsBox');
+  box.innerHTML = '<p style="color:var(--muted)">Fetching current affairs…</p>';
+  try {
+    const q = selected.type==='fx' ? 'federal reserve currency markets inflation' : selected.name + ' cryptocurrency markets';
+    const res = await fetch(CAP+'/newsapi', {
+      method:'POST', credentials:'omit', signal: AbortSignal.timeout(15000),
+      headers: {'Content-Type':'application/json','Authorization': AUTH},
+      body: JSON.stringify({ path:'/v2/everything', method:'GET', query:{ q, language:'en', sortBy:'publishedAt', pageSize:'4' } })
+    });
+    const data = await capResponse(res);
+    const arts = (data.articles||[]).filter(a=>a && a.title).slice(0,3);
+    if (!arts.length) throw new Error('empty');
+    const titles = arts.map(a=>a.title).join(' | ');
+    let brief = '';
+    try {
+      const lr = await fetch(CAP+'/llm', {
+        method:'POST', credentials:'omit', signal: AbortSignal.timeout(15000),
+        headers: {'Content-Type':'application/json','Authorization': AUTH},
+        body: JSON.stringify({ messages: [
+          { role:'system', content:'You explain in 2 short sentences how these real-world headlines could influence '+selected.name+'. Do not give trading advice.' },
+          { role:'user', content: titles }
+        ]})
+      });
+      const ld = await capResponse(lr);
+      brief = ld?.choices?.[0]?.message?.content || '';
+      if (typeof brief !== 'string' || !brief.trim()) throw new Error('no llm');
+    } catch { brief = ''; }
+    const html = (brief ? `<p style="font-size:13px;line-height:1.5;margin-bottom:12px">${brief.replace(/</g,'')}</p>` : '') +
+      arts.map(a => `<div class="news-item"><h3>${a.title.replace(/</g,'')}</h3><p>${(a.description||'').replace(/</g,'').slice(0,160)}</p><p style="font-size:11px;color:var(--warn);margin-top:4px">LIVE NEWS</p></div>`).join('');
+    showCapabilityResult({ status:'ready', html });
+  } catch {
+    showCapabilityResult({ status:'unavailable', message:'Service unavailable. Please retry.' });
+  }
+}
+
+const tfsEl = document.getElementById('tfs');
+tfsEl.innerHTML = TFS.map(t => `<button type="button" data-id="${t.id}" class="${t.id===tf.id?'on':''}">${t.label}</button>`).join('');
+tfsEl.querySelectorAll('button').forEach(b => b.onclick = () => {
+  tf = TFS.find(x=>x.id===b.dataset.id);
+  tfsEl.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b));
+  loadMarket(true);
+});
+document.getElementById('reloadBtn').onclick = () => loadMarket(true);
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (isOffline()) {
+    e.preventDefault();
+    e.stopPropagation();
+    showNetToast('No internet. Check your connection and try again.');
+  }
+}, true);
+renderWatch();
+tickClock();
+setInterval(tickClock, 1000);
+loadWatchQuotes();
+loadMarket();
+loadNews();
+</script>
+</body>
+</html>
+
+<script>/*aha-img-guard v2.1:user-relative-no-stock*/(function(){var API="https://skycastle.ai/api/img-search?q=";var bad=/images\.unsplash\.com|source\.unsplash\.com|picsum\.photos|loremflickr\.com|placekitten/;function tile(i){try{var d=document.createElement("div");d.style.cssText="width:100%;height:100%;min-height:120px;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#e9dfd2,#cdb89a);color:#6b5d49;font:600 14px system-ui;text-align:center;padding:10px;box-sizing:border-box";d.textContent=i.getAttribute("alt")||"";if(i.parentNode)i.parentNode.replaceChild(d,i);}catch(e){}}function real(i){var q=(i.getAttribute("alt")||"").trim();if(!q){tile(i);return;}fetch(API+encodeURIComponent(q)).then(function(r){return r.json();}).then(function(d){if(d&&d.url){i.onerror=function(){tile(i);};i.src=d.url;}else tile(i);}).catch(function(){tile(i);});}function userRel(sa){return!!sa&&!/^https?:\/\//i.test(sa)&&!/^\/\//.test(sa)&&!/^data:/i.test(sa)&&!/^blob:/i.test(sa);}function chk(i){if(i.__ag)return;try{if(i.closest&&i.closest("nav,footer"))return;if(i.closest&&i.closest("header")&&/\b(logo|brand|icon|wordmark)\b/i.test(i.getAttribute("alt")||""))return;}catch(e){}var s=(i.currentSrc||i.src||i.getAttribute("src")||"").trim();var sa=(i.getAttribute("src")||"").trim();var alt=(i.getAttribute("alt")||"").trim();if(bad.test(s)){i.__ag=1;real(i);return;}if(/^https?:\/\//.test(s)){i.__ag=1;i.addEventListener("error",function(){real(i);});return;}if(!sa){if(alt){i.__ag=1;real(i);}return;}i.__ag=1;var fail=function(){if(userRel(sa))tile(i);else real(i);};if(i.complete&&i.naturalWidth===0){fail();return;}i.addEventListener("error",fail);}function scan(){document.querySelectorAll("img").forEach(chk);}try{new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["src"]});}catch(e){}document.addEventListener("DOMContentLoaded",scan);window.addEventListener("load",function(){scan();setTimeout(scan,800);setTimeout(scan,2000);});})();</script>
